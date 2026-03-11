@@ -1,9 +1,11 @@
 import customtkinter as ctk
-from tkinter import Label, filedialog, messagebox
+from tkinter import filedialog, messagebox
 from openpyxl import load_workbook
+import matplotlib.pyplot as plt
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
+
 arquivo_selecionado = ""
 
 def selecionar_arquivo():
@@ -14,8 +16,9 @@ def selecionar_arquivo():
 
     if arquivo_selecionado:
         label_arquivo.configure(text=f"Arquivo: {arquivo_selecionado}")
+
 def atualizar_precos():
-    global barra_progresso  # Adicione esta linha
+
     if not arquivo_selecionado:
         resultado_label.configure(text="Selecione um arquivo primeiro!")
         return
@@ -60,42 +63,47 @@ def atualizar_precos():
     arquivo.save(novo_arquivo)
 
     resultado = f"""
-Atualização concluída!
+Frutas: {frutas}
+Cereais: {cereais}
+Limpeza: {limpeza}
 
-Frutas atualizadas: {frutas}
-Cereais atualizados: {cereais}
-Limpeza atualizados: {limpeza}
-
-Novo arquivo salvo:
+Arquivo salvo:
 {novo_arquivo}
 """
 
-    messagebox.showinfo("Relatório", resultado)
+    resultado_label.configure(text=resultado)
+
+    # gráfico
+    categorias = ["Frutas", "Cereais", "Limpeza"]
+    valores = [frutas, cereais, limpeza]
+
+    plt.bar(categorias, valores)
+    plt.title("Produtos Atualizados")
+    plt.show()
 
 
-# Interface gráfica
-janela = ctk.CTk()
-janela.title("Atualizador de Preços - Supermercado")
-janela.geometry("500x300")
+# Janela principal
+app = ctk.CTk()
+app.title("Sistema de Atualização de Preços")
+app.geometry("600x400")
 
-# Componente ctk.CTkLabel diretamente
-titulo = ctk.CTkLabel(janela, text="Sistema de Atualização de Preços", font=("Arial", 16))
+titulo = ctk.CTkLabel(app, text="Sistema de Supermercado", font=("Arial", 22))
 titulo.pack(pady=20)
 
+botao_arquivo = ctk.CTkButton(app, text="Selecionar Planilha Excel", command=selecionar_arquivo)
+botao_arquivo.pack(pady=10)
 
-botao_selecionar = ctk.CTkButton(janela, text="Selecionar Planilha Excel", command=selecionar_arquivo)
-botao_selecionar.pack(pady=10)
-
-label_arquivo = ctk.CTkLabel(janela, text="Nenhum arquivo selecionado")
+label_arquivo = ctk.CTkLabel(app, text="Nenhum arquivo selecionado")
 label_arquivo.pack()
 
-botao_atualizar = ctk.CTkButton(janela, text="Atualizar Preços", command=atualizar_precos)
+botao_atualizar = ctk.CTkButton(app, text="Atualizar Preços", command=atualizar_precos)
 botao_atualizar.pack(pady=20)
 
-barra_progresso = ctk.CTkProgressBar(janela)
-barra_progresso.pack(pady=10, padx=20, fill="x")
+barra_progresso = ctk.CTkProgressBar(app, width=400)
+barra_progresso.pack(pady=10)
+barra_progresso.set(0)
 
-resultado_label = ctk.CTkLabel(janela, text="", text_color="white")
-resultado_label.pack(pady=10)
+resultado_label = ctk.CTkLabel(app, text="")
+resultado_label.pack(pady=20)
 
-janela.mainloop()
+app.mainloop()
