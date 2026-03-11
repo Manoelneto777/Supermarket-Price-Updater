@@ -9,17 +9,15 @@ arquivo_selecionado = ""
 def selecionar_arquivo():
     global arquivo_selecionado
     arquivo_selecionado = filedialog.askopenfilename(
-        title="Selecione a planilha",
         filetypes=[("Arquivos Excel", "*.xlsx")]
     )
 
     if arquivo_selecionado:
-        label_arquivo.config(text=f"Arquivo: {arquivo_selecionado}")
-
+        label_arquivo.configure(text=f"Arquivo: {arquivo_selecionado}")
 def atualizar_precos():
-
+    global barra_progresso  # Adicione esta linha
     if not arquivo_selecionado:
-        messagebox.showwarning("Aviso", "Selecione um arquivo primeiro!")
+        resultado_label.configure(text="Selecione um arquivo primeiro!")
         return
 
     arquivo = load_workbook(arquivo_selecionado)
@@ -29,7 +27,11 @@ def atualizar_precos():
     cereais = 0
     limpeza = 0
 
-    for linha in range(2, planilha.max_row + 1):
+    barra_progresso.set(0)
+
+    total = planilha.max_row
+
+    for linha in range(2, total + 1):
 
         tipo = planilha.cell(row=linha, column=2).value
         preco = planilha.cell(row=linha, column=4).value
@@ -50,7 +52,11 @@ def atualizar_precos():
 
             planilha.cell(row=linha, column=4).value = round(preco, 2)
 
-    novo_arquivo = arquivo_selecionado.replace(".xlsx", "_precoatualizado.xlsx")
+        progresso = linha / total
+        barra_progresso.set(progresso)
+        app.update()
+
+    novo_arquivo = arquivo_selecionado.replace(".xlsx", "_atualizado.xlsx")
     arquivo.save(novo_arquivo)
 
     resultado = f"""
@@ -85,5 +91,11 @@ label_arquivo.pack()
 
 botao_atualizar = ctk.CTkButton(janela, text="Atualizar Preços", command=atualizar_precos)
 botao_atualizar.pack(pady=20)
+
+barra_progresso = ctk.CTkProgressBar(janela)
+barra_progresso.pack(pady=10, padx=20, fill="x")
+
+resultado_label = ctk.CTkLabel(janela, text="", text_color="white")
+resultado_label.pack(pady=10)
 
 janela.mainloop()
