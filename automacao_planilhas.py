@@ -1,7 +1,9 @@
+import customtkinter as ctk
+from tkinter import Label, filedialog, messagebox
 from openpyxl import load_workbook
-import tkinter as tk
-from tkinter import filedialog, messagebox
 
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
 arquivo_selecionado = ""
 
 def selecionar_arquivo():
@@ -66,20 +68,22 @@ Novo arquivo salvo:
 
 
 # Interface gráfica
-janela = tk.Tk()
+janela = ctk.CTk()
 janela.title("Atualizador de Preços - Supermercado")
 janela.geometry("500x300")
 
-titulo = tk.Label(janela, text="Sistema de Atualização de Preços", font=("Arial", 16))
+# Componente ctk.CTkLabel diretamente
+titulo = ctk.CTkLabel(janela, text="Sistema de Atualização de Preços", font=("Arial", 16))
 titulo.pack(pady=20)
 
-botao_selecionar = tk.Button(janela, text="Selecionar Planilha Excel", command=selecionar_arquivo)
+
+botao_selecionar = ctk.CTkButton(janela, text="Selecionar Planilha Excel", command=selecionar_arquivo)
 botao_selecionar.pack(pady=10)
 
-label_arquivo = tk.Label(janela, text="Nenhum arquivo selecionado")
+label_arquivo = ctk.CTkLabel(janela, text="Nenhum arquivo selecionado")
 label_arquivo.pack()
 
-botao_atualizar = tk.Button(janela, text="Atualizar Preços", command=atualizar_precos)
+botao_atualizar = ctk.CTkButton(janela, text="Atualizar Preços", command=atualizar_precos)
 botao_atualizar.pack(pady=20)
 
 janela.mainloop()
